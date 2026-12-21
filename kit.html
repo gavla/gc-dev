@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App Starter Kit</title>
+<meta name="description" content="A ready-to-ship SwiftUI app for iPhone and iPad with a Pro unlock, launch animation, automatic TestFlight uploads, screenshot tools and a support website. From GC Development.">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .kit-hero .wrap{grid-template-columns:1.2fr .8fr}
+  .kit-hero .phones{position:relative;height:440px}
+  .kit-hero .phones img{position:absolute;width:210px;border-radius:26px;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+  .kit-hero .phones img:first-child{left:6%;top:30px;transform:rotate(-6deg)}
+  .kit-hero .phones img:last-child{right:4%;top:0;transform:rotate(5deg)}
+  .price-tag{display:inline-flex;align-items:baseline;gap:8px;margin:0 0 22px;color:#fff}
+  .price-tag b{font-size:40px;letter-spacing:-1px}.price-tag span{color:rgba(255,255,255,.65);font-size:16px}
+  .grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow)}
+  .feat .ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:rgba(209,38,43,.1);margin-bottom:10px}
+  .feat h3{margin:0 0 6px;font-size:18px}.feat p{margin:0;color:var(--muted);font-size:15.5px}
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .shots img{width:100%;border-radius:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+  .steps{counter-reset:s;display:grid;gap:14px}
+  .step{display:flex;gap:16px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .step::before{counter-increment:s;content:counter(s);flex-shrink:0;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+  .step b{display:block}.step p{margin:2px 0 0;color:var(--muted);font-size:15.5px}
+  .step code,.feat code{font:14px Menlo,monospace;background:rgba(120,128,145,.14);padding:1px 6px;border-radius:5px}
+  .buy{display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:26px;padding:36px;box-shadow:var(--shadow)}
+  .buy h2{color:#fff}.buy ul{margin:12px 0 0;padding-left:20px;color:rgba(255,255,255,.8)}.buy li{margin:4px 0}
+  .buy .side{text-align:center}.buy .side .price-tag{display:flex;justify-content:center}
+  .buy small{display:block;margin-top:12px;color:rgba(255,255,255,.6);font-size:13px}
+  .proof{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:26px;color:rgba(255,255,255,.7);font-size:14px}
+  .proof img{width:38px;height:38px;border-radius:22%;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+  @media (max-width:760px){
+    .kit-hero .phones{height:330px;max-width:360px;margin:0 auto;width:100%}
+    .kit-hero .phones img{width:160px}
+    .shots{grid-template-columns:repeat(2,1fr)}
+    .buy{grid-template-columns:1fr;text-align:center}.buy ul{text-align:left}
+    .proof{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/gc-logo.png" alt=""><span>GC Development</span></a>
+  <a class="link" href="./#apps">Apps</a>
+  <a class="link on" href="kit.html">Starter Kit</a>
+  <a class="link" href="./#support">Support</a>
+</div></nav>
+
+<header class="hero kit-hero"><div class="wrap">
+  <div>
+    <p class="eyebrow" style="color:#ffb199">For iPhone and iPad developers</p>
+    <h1>Ship your app<br><span>this weekend.</span></h1>
+    <p>A ready-to-ship SwiftUI app with a Pro unlock, launch animation and settings already built in, plus automatic TestFlight uploads, screenshot tools, a support website and a step-by-step guide to the App Store.</p>
+    <div class="price-tag"><b>£39</b><span>one-off · unlimited apps</span></div>
+    <div class="btns">
+      <a class="btn" href="https://gavincreber.gumroad.com/l/eprumo">Get the kit</a>
+      <a class="btn ghost" href="#inside">What's inside</a>
+    </div>
+    <div class="proof">
+      <img src="img/seochecker.png" alt="SEO Checker"><img src="img/prisonplaces.png" alt="Prison Places"><img src="img/isupersocial.png" alt="iSuperSocial">
+      <span>The same building blocks behind our own App Store apps.</span>
+    </div>
+  </div>
+  <div class="phones">
+    <img src="img/kit/launch.png" alt="Launch animation">
+    <img src="img/kit/shot2.png" alt="Pro upgrade screen">
+  </div>
+</div></header>
+
+<section id="inside"><div class="wrap">
+  <p class="eyebrow">What's inside</p>
+  <h2>Everything around your app, done</h2>
+  <p class="lead">Skip the week of plumbing every new app needs, and spend it on the part only you can build.</p>
+  <div class="grid3">
+    <div class="feat"><div class="ico">💷</div><h3>Pro unlock</h3><p>A StoreKit 2 one-off purchase with an upgrade screen, restore, a locked-feature card and a free limit. Test it in the simulator straight away.</p></div>
+    <div class="feat"><div class="ico">✨</div><h3>Launch animation</h3><p>Your logo spins in like a coin, light sweeps across it and your app name fades up. Tap to skip, and it respects Reduce Motion.</p></div>
+    <div class="feat"><div class="ico">⚙️</div><h3>Settings screen</h3><p>Upgrade, restore, share, rate, feedback, help and privacy links, and the version number. Every setting lives in one file.</p></div>
+    <div class="feat"><div class="ico">🚀</div><h3>TestFlight from GitHub</h3><p>Push to <code>main</code> and GitHub builds with the latest Xcode and uploads to TestFlight. Build numbers count up by themselves, so even older Macs can ship.</p></div>
+    <div class="feat"><div class="ico">🖼️</div><h3>Screenshot framer</h3><p>Turn simulator screenshots into App Store screenshots with your headline, colours and a device frame, in one command.</p></div>
+    <div class="feat"><div class="ico">🌐</div><h3>Support and privacy site</h3><p>A polished two-page website for the Support and Privacy Policy links Apple asks for. It's free to host on GitHub Pages.</p></div>
+    <div class="feat"><div class="ico">🧰</div><h3>Project generator</h3><p>Set your name, bundle ID and team in <code>kit.json</code>, run one command, and new Swift files are added to Xcode automatically.</p></div>
+    <div class="feat"><div class="ico">🔌</div><h3>App Store Connect API helper</h3><p>A small Python client with nothing to install, for automating TestFlight groups, listings and submissions.</p></div>
+    <div class="feat"><div class="ico">📘</div><h3>8-page guide</h3><p>From download to the App Store: purchases, TestFlight, screenshots, review notes that avoid common rejections, and turning a paid app free.</p></div>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <p class="eyebrow">See it</p>
+  <h2>Looks good from the first launch</h2>
+  <p class="lead">Swap in your icon, colours and name. These are the kit's own placeholder screens, framed with its screenshot tool.</p>
+  <div class="shots">
+    <img src="img/kit/launch.png" alt="Launch animation with placeholder logo">
+    <img src="img/kit/shot1.png" alt="Sample home screen">
+    <img src="img/kit/shot2.png" alt="Pro upgrade screen">
+    <img src="img/kit/shot3.png" alt="Settings screen">
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>From download to TestFlight in an afternoon</h2>
+  <div class="steps" style="margin-top:22px">
+    <div class="step"><div><b>Name it</b><p>Put your app name, bundle ID and team in <code>kit.json</code>, then run <code>python3 tools/generate_project.py</code>.</p></div></div>
+    <div class="step"><div><b>Make it yours</b><p>Add your icon, logo and colours, and your links and Pro perks in <code>AppConfig.swift</code>. Then build your features in place of the sample screen.</p></div></div>
+    <div class="step"><div><b>Connect GitHub</b><p>Push to a private repo and run <code>tools/set_secrets.sh</code> with your App Store Connect API key. Every push becomes a TestFlight build.</p></div></div>
+    <div class="step"><div><b>Submit</b><p>Frame your screenshots, publish the support site, and follow the guide's review checklist to submit your app and its Pro purchase together.</p></div></div>
+  </div>
+</div></section>
+
+<section id="buy" style="padding-top:10px"><div class="wrap">
+  <div class="buy">
+    <div>
+      <h2>App Starter Kit</h2>
+      <ul>
+        <li>Full SwiftUI source for iPhone and iPad (iOS 16+, builds with Xcode 14.2 or later)</li>
+        <li>GitHub Actions TestFlight workflow and secrets script</li>
+        <li>Screenshot framer, project generator and App Store Connect API helper</li>
+        <li>Support and privacy website template</li>
+        <li>Step-by-step guide (PDF)</li>
+        <li>Use it in unlimited personal and client apps</li>
+      </ul>
+    </div>
+    <div class="side">
+      <div class="price-tag"><b>£39</b></div>
+      <a class="btn" href="https://gavincreber.gumroad.com/l/eprumo">Get the kit</a>
+      <small>Instant download · email us if anything doesn't work</small>
+    </div>
+  </div>
+</div></section>
+
+<section style="padding-top:10px"><div class="wrap">
+  <p class="eyebrow">Questions</p>
+  <h2>Before you buy</h2>
+  <details><summary>Do I need the latest Mac or Xcode?</summary><p>No. The kit builds with Xcode 14.2 or later, and the GitHub workflow builds the version you upload with the latest Xcode on GitHub's Macs. So an older Mac that can't run the newest Xcode can still ship to the App Store.</p></details>
+  <details><summary>What do I need besides the kit?</summary><p>An Apple Developer Program membership to publish, and a free GitHub account for the TestFlight uploads and the website.</p></details>
+  <details><summary>Can I use it for client apps?</summary><p>Yes. Build as many apps as you like, for yourself or for clients. You just can't resell the kit itself as a template.</p></details>
+  <details><summary>Does it use any third-party packages?</summary><p>No. It's plain SwiftUI and StoreKit 2, with nothing to install and no SDKs to keep up to date.</p></details>
+  <details><summary>Subscriptions?</summary><p>The kit comes set up for a one-off Pro unlock, which is the simplest to get approved. The guide explains how it works, so you can switch to a subscription when you need one.</p></details>
+</div></section>
+
+<footer><div class="wrap">
+  <img src="img/gc-logo.png" alt=""><span class="sp">© 2026 GC Development · Not made by or endorsed by Apple.</span>
+  <a href="privacy.html">Privacy</a><a href="mailto:admin@gc-dev.com">admin@gc-dev.com</a>
+</div></footer>
+</body>
+</html>
