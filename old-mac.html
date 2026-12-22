@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipping iOS Apps from a 2015 Mac</title>
+<meta name="description" content="My MacBook is from 2015, runs macOS 12 and tops out at Xcode 14.2. Apple needs Xcode 26 to upload. Here's how I still ship iPhone, iPad and Mac apps to the App Store, using GitHub Actions to build and upload.">
+<meta property="og:title" content="How I ship iOS apps from a 2015 MacBook Pro">
+<meta property="og:description" content="Apple needs Xcode 26 to upload. My Mac stops at Xcode 14.2. GitHub's Macs do the build and upload instead.">
+<meta property="og:image" content="https://gavla.github.io/gc-dev/img/gc-logo.png">
+<meta property="og:type" content="article">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  .post{max-width:720px;margin:0 auto;padding:0 20px}
+  .post h2{margin-top:44px}
+  .post p,.post li{font-size:18px;line-height:1.7}
+  .post li{margin:6px 0}
+  .post code{font:15px Menlo,monospace;background:rgba(120,128,145,.14);padding:1px 6px;border-radius:5px}
+  .post pre{background:#10141c;color:#e6e8ee;border-radius:16px;padding:18px 20px;overflow-x:auto;font:14px/1.55 Menlo,monospace;box-shadow:var(--shadow)}
+  .post pre code{background:none;padding:0;font:inherit}
+  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:26px 0}
+  .spec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+  .spec b{display:block;font-size:22px;letter-spacing:-.3px}.spec span{color:var(--muted);font-size:14px}
+  .icons{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}
+  .icons img{width:58px;height:58px;border-radius:22%;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+  .note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:14px 18px;margin:22px 0}
+  .note p{margin:0;font-size:16.5px}
+  .cta{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff;border-radius:24px;padding:30px;margin:48px 0 10px;box-shadow:var(--shadow)}
+  .cta h2{color:#fff;margin-top:0}.cta p{color:rgba(255,255,255,.8)}
+  .byline{color:rgba(255,255,255,.65);font-size:15px;margin:0}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="brand" href="./"><img src="img/gc-logo.png" alt=""><span>GC Development</span></a>
+  <a class="link" href="./#apps">Apps</a>
+  <a class="link" href="kit.html">Starter Kit</a>
+  <a class="link" href="./#support">Support</a>
+</div></nav>
+
+<header class="hero small"><div class="wrap">
+  <div>
+    <p class="eyebrow" style="color:#ffb199">Behind the apps</p>
+    <h1>How I ship iOS apps<br><span>from a 2015 Mac</span></h1>
+    <p class="byline">Gavin Creber, GC Development · December 2026</p>
+  </div>
+</div></header>
+
+<article class="post">
+  <section style="padding-top:44px;padding-bottom:0">
+  <p>I build my apps on a 2015 MacBook Pro. It still runs well, but Apple stopped updating it at macOS 12, and the newest Xcode it can run is 14.2.</p>
+  <p>Since 28 April 2026, Apple has only accepted App Store uploads built with Xcode 26 or later. Xcode 26 needs a much newer macOS, so this Mac can't upload anything at all.</p>
+  <p>I've still sent eight apps and updates to App Review this month, including a Mac version of SEO Checker that this Mac is too old to run. Here's how.</p>
+
+  <div class="specs">
+    <div class="spec"><b>2015</b><span>MacBook Pro</span></div>
+    <div class="spec"><b>macOS 12</b><span>the last it gets</span></div>
+    <div class="spec"><b>Xcode 14.2</b><span>the newest it runs</span></div>
+    <div class="spec"><b>Xcode 26</b><span>what Apple needs to upload</span></div>
+  </div>
+
+  <h2>The trick: let GitHub's Macs do the build</h2>
+  <p>GitHub Actions has macOS machines with the latest Xcode already installed. So my old Mac only writes the code, and a GitHub machine builds and uploads the version that goes to Apple.</p>
+  <ol>
+    <li>I write and test the app locally in Xcode 14.2 and the iOS 16 simulator.</li>
+    <li>I push to the <code>main</code> branch on GitHub.</li>
+    <li>A workflow picks the latest stable Xcode, archives the app and uploads it to TestFlight.</li>
+    <li>About 15 minutes later the build is in App Store Connect, ready to test or submit.</li>
+  </ol>
+  <p>The key part is that GitHub's machine doesn't need my certificates or provisioning profiles. It archives the app unsigned, then exports it with an App Store Connect API key. Xcode uses that key to sign the app in the cloud. These are the two steps:</p>
+<pre><code>- name: Select latest stable Xcode
+  uses: maxim-lobanov/setup-xcode@v1
+  with:
+    xcode-version: latest-stable
+
+- name: Archive
+  run: |
+    xcodebuild archive -project App.xcodeproj -scheme App \
+      -destination 'generic/platform=iOS' -archivePath "$ARCHIVE_PATH" \
+      CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+      CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY=""
+
+- name: Upload to TestFlight
+  run: |
+    xcodebuild -exportArchive -archivePath "$ARCHIVE_PATH" \
+      -exportOptionsPlist ExportOptions.plist \
+      -allowProvisioningUpdates \
+      -authenticationKeyPath "$KEY_PATH" \
+      -authenticationKeyID "$ASC_KEY_ID" \
+      -authenticationKeyIssuerID "$ASC_ISSUER_ID"</code></pre>
+  <p>The export options set <code>method</code> to <code>app-store-connect</code> and <code>destination</code> to <code>upload</code>, so the export step also uploads to TestFlight. The build number comes from the workflow run number, so it goes up by itself.</p>
+
+  <div class="note"><p><b>It keeps up by itself.</b> Apple has already said uploads will need the iOS 27 SDK from April 2027. Because the workflow asks for <code>latest-stable</code>, it moves to Xcode 27 when GitHub adds it, and nothing on my Mac has to change.</p></div>
+
+  <h2>Mac apps work too</h2>
+  <p>SEO Checker now has a Mac version, made with Mac Catalyst. It needs macOS 13, so I can't even open it on this Mac. The same workflow builds it with a second job that uses the destination <code>generic/platform=macOS,variant=Mac Catalyst</code>.</p>
+  <p>One thing caught me out: Mac App Store apps must be sandboxed, and an unsigned archive drops its entitlements. So the Mac archive is ad-hoc signed (<code>CODE_SIGN_IDENTITY=-</code>) to keep the sandbox entitlement, and the upload step re-signs it properly. Apple also rejects Mac uploads without an <code>LSApplicationCategoryType</code>, so set one before you start.</p>
+
+  <h2>Living with Xcode 14.2</h2>
+  <p>The old Xcode is fine for writing apps. There are a few things to work around:</p>
+  <ul>
+    <li><b>Target iOS 16.</b> It can't build against newer SDKs locally, so I avoid APIs that need iOS 17 or later, such as <code>@Observable</code>. <code>ObservableObject</code> and <code>NavigationStack</code> both work fine.</li>
+    <li><b>No <code>#Preview</code> macro.</b> Use the older <code>PreviewProvider</code>.</li>
+    <li><b>The type checker gives up sooner.</b> When a big SwiftUI view says the expression is "too complex", split it into smaller views or helper functions.</li>
+    <li><b>Screenshots come from the iOS 16 simulator.</b> I add small debug-only launch arguments that open each screen with sample data, so screenshots are one command each.</li>
+    <li><b>The machine is slow.</b> I close the simulator between runs and let GitHub do the heavy release builds.</li>
+  </ul>
+
+  <h2>What it costs</h2>
+  <p>The GitHub side is free to start. One thing to know: on <em>private</em> repositories, macOS build minutes use up your free monthly allowance much faster than Linux minutes. One build a day is fine. If you push every few minutes, check your usage, or push only when a build is ready to test.</p>
+  <p>You still need the Apple Developer Program (£79 a year in the UK) to publish anything, and an App Store Connect API key with access to upload builds.</p>
+
+  <h2>What I've shipped this way</h2>
+  <p>Every app below was built and uploaded by GitHub while I worked on the 2015 Mac:</p>
+  <div class="icons">
+    <img src="img/seochecker.png" alt="SEO Checker" title="SEO Checker">
+    <img src="img/prisonplaces.png" alt="Prison Places" title="Prison Places">
+    <img src="img/shiftpay.png" alt="Shift Pay" title="Shift Pay">
+    <img src="img/latetrain.png" alt="Late Train" title="Late Train">
+    <img src="img/depotsort.png" alt="Depot Sort" title="Depot Sort">
+    <img src="img/inkblur.png" alt="Inkblur" title="Inkblur">
+    <img src="img/isupersocial.png" alt="iSuperSocial" title="iSuperSocial">
+    <img src="img/depotdepot.png" alt="Depot Depot" title="Depot Depot">
+  </div>
+  <p>You can see them all on the <a href="./#apps">apps page</a>. If you have an older Mac, you don't need to buy a new one to publish on the App Store. Let GitHub's Macs do the building and keep writing code on the one you have.</p>
+
+  <div class="cta">
+    <h2>Want this set up already?</h2>
+    <p>The App Starter Kit has this exact TestFlight workflow, a script that adds your API key to GitHub, and a ready-to-ship SwiftUI app with a Pro unlock, launch animation, settings and a support site. It builds with Xcode 14.2 or later.</p>
+    <div class="btns">
+      <a class="btn" href="kit.html">See the Starter Kit</a>
+      <a class="btn ghost" href="https://gavincreber.gumroad.com/l/ucotvv">Free submission checklist</a>
+    </div>
+  </div>
+  </section>
+</article>
+
+<footer style="margin-top:50px"><div class="wrap">
+  <img src="img/gc-logo.png" alt=""><span class="sp">© 2026 GC Development · Not made by or endorsed by Apple.</span>
+  <a href="kit.html">Starter Kit</a><a href="privacy.html">Privacy</a><a href="mailto:admin@gc-dev.com">admin@gc-dev.com</a>
+</div></footer>
+</body>
+</html>
